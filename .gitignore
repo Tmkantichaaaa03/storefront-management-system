@@ -1,0 +1,26 @@
+# Python/Django -
+__pycache__/
+*.py[cod]
+db.sqlite3
+media/
+staticfiles/
+.env
+.venv/
+venv/
+env/
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Node/React
+node_modules/
+dist/
+build/
+frontend/.env
+npm-debug.log*
+
+# IDE/OS 
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
