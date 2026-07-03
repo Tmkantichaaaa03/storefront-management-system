@@ -45,6 +45,7 @@ INSTALLED_APPS = [
     'django_filters',
 
     'apps.users',
+    'apps.products',
 ]
 
 AUTH_USER_MODEL = 'users.User'
