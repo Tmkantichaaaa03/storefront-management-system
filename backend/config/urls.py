@@ -9,6 +9,9 @@ urlpatterns = [
     path("api/auth/login/", TokenObtainPairView.as_view(), name="token_obtain_pair"),
     path("api/auth/login/refresh/", TokenRefreshView.as_view(), name="token_refresh"),
 
-    # User-related endpoints
+    # User endpoints
     path("api/users/", include("apps.users.urls")),
+
+    # Product endpoints
+    path("api/products/", include("apps.products.urls")),
 ]
