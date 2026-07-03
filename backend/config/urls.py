@@ -14,4 +14,7 @@ urlpatterns = [
 
     # Product endpoints
     path("api/products/", include("apps.products.urls")),
+
+    # Order endpoints
+    path("api/orders/", include("apps.orders.urls")),
 ]
