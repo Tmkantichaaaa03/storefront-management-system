@@ -1,0 +1,154 @@
+import { useState, useEffect, SubmitEvent  } from "react";
+import { Link } from "react-router-dom";
+import apiClient from "../api/client";
+import { useAuth } from "../context/AuthContext";
+import { Product } from "../types";
+
+function ProductListPage() {
+  const { user } = useAuth();
+  const [products, setProducts] = useState<Product[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState("");
+
+  const [search, setSearch] = useState("");
+  const [minPrice, setMinPrice] = useState("");
+  const [maxPrice, setMaxPrice] = useState("");
+
+  const fetchProducts = async () => {
+    setIsLoading(true);
+    setError("");
+
+    try {
+      const response = await apiClient.get("/products/", {
+        params: {
+          search: search || undefined,
+          min_price: minPrice || undefined,
+          max_price: maxPrice || undefined,
+        },
+      });
+
+      const data = response.data;
+      setProducts(Array.isArray(data) ? data : data.results);
+    } catch {
+      setError("Failed to load products.");
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchProducts();
+  }, []);
+
+  const handleFilterSubmit = (e: SubmitEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    fetchProducts();
+  };
+
+  return (
+    <div className="min-h-screen bg-slate-100 p-6">
+      <div className="max-w-5xl mx-auto">
+        <div className="flex justify-between items-center mb-6">
+          <h1 className="text-2xl font-bold">Products</h1>
+
+          {user?.role === "seller" && (
+            <Link
+              to="/seller/products/new"
+              className="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700"
+            >
+              + Add Product
+            </Link>
+          )}
+        </div>
+
+        <form
+          onSubmit={handleFilterSubmit}
+          className="bg-white p-4 rounded-lg shadow-sm mb-6 flex flex-wrap gap-3 items-end"
+        >
+          <div className="flex-1 min-w-[200px]">
+            <label className="block text-sm font-medium mb-1">Search</label>
+            <input
+              type="text"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder="Search product name or description"
+              className="w-full border border-gray-300 rounded px-3 py-2"
+            />
+          </div>
+
+          <div>
+            <label className="block text-sm font-medium mb-1">Min Price</label>
+            <input
+              type="number"
+              value={minPrice}
+              onChange={(e) => setMinPrice(e.target.value)}
+              className="w-28 border border-gray-300 rounded px-3 py-2"
+            />
+          </div>
+
+          <div>
+            <label className="block text-sm font-medium mb-1">Max Price</label>
+            <input
+              type="number"
+              value={maxPrice}
+              onChange={(e) => setMaxPrice(e.target.value)}
+              className="w-28 border border-gray-300 rounded px-3 py-2"
+            />
+          </div>
+
+          <button
+            type="submit"
+            className="bg-slate-700 text-white px-4 py-2 rounded hover:bg-slate-800"
+          >
+            Filter
+          </button>
+        </form>
+
+        {isLoading && <p>Loading...</p>}
+        {error && <p className="text-red-600">{error}</p>}
+
+        {!isLoading && !error && products.length === 0 && (
+          <p className="text-gray-500">No products found</p>
+        )}
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
+          {products.map((product) => (
+            <div
+              key={product.id}
+              className="bg-white rounded-lg shadow-sm p-4 flex flex-col"
+            >
+              {product.image ? (
+                <img
+                  src={product.image}
+                  alt={product.product_name}
+                  className="w-full h-40 object-cover rounded mb-3"
+                />
+              ) : (
+                <div className="w-full h-40 bg-gray-200 rounded mb-3 flex items-center justify-center text-gray-400">
+                  No image available
+                </div>
+              )}
+
+              <h2 className="font-semibold text-lg">{product.product_name}</h2>
+              <p className="text-sm text-gray-500 mb-2">
+                By {product.seller_username}
+              </p>
+              <p className="text-blue-600 font-bold text-xl mb-1">
+                ฿{product.price}
+              </p>
+              <p
+                className={`text-sm ${
+                  product.is_in_stock ? "text-green-600" : "text-red-600"
+                }`}
+              >
+                {product.is_in_stock ? `${product.stock} item(s) in stock` : "Out of stock"}
+              </p>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export default ProductListPage;
