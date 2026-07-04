@@ -54,6 +54,19 @@ class AddToCartTests(APITestCase):
         )
         self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
 
+    def test_no_orphan_cart_item_when_stock_insufficient(self):
+        self.client.force_authenticate(user=self.buyer)
+        response = self.client.post(
+            self.add_url, {"product_id": self.product.id, "quantity": 10}, format="json"
+        )
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+
+        cart = Cart.objects.filter(buyer=self.buyer).first()
+        if cart:
+            self.assertEqual(cart.items.count(), 0)
+        else:
+            pass
+
 
 class CheckoutTests(APITestCase):
     def setUp(self):

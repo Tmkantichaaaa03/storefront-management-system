@@ -36,21 +36,25 @@ class CartItemView(APIView):
 
         product = get_object_or_404(Product, id=product_id)
 
-        # Increase the quantity if the product already exists in the cart.
-        item, created = CartItem.objects.get_or_create(
-            cart=cart,
-            product_id=product_id,
-            defaults={"quantity": 0},
-        )
-        
-        if item.quantity + quantity > product.stock:
+        # Prevent the total quantity in the cart from exceeding available stock.
+        existing_item = CartItem.objects.filter(cart=cart, product_id=product_id).first()
+        current_quantity = existing_item.quantity if existing_item else 0
+
+        if current_quantity + quantity > product.stock:
             return Response(
                 {"detail": f"Cannot add more than available stock ({product.stock})."},
                 status=status.HTTP_400_BAD_REQUEST
             )
 
-        item.quantity += quantity
-        item.save()
+        # Update the existing cart item instead of creating a duplicate.
+        item, created = CartItem.objects.get_or_create(
+            cart=cart,
+            product_id=product_id,
+            defaults={"quantity": quantity},
+        )
+        if not created:
+            item.quantity += quantity
+            item.save()
 
         return Response(CartSerializer(cart).data, status=status.HTTP_201_CREATED)
 
