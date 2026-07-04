@@ -5,7 +5,7 @@ import { useAuth } from "../context/AuthContext";
 import { Product } from "../types";
 
 function ProductListPage() {
-  const { user } = useAuth();
+  const { user, isLoading: authLoading } = useAuth();
   const [products, setProducts] = useState<Product[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState("");
@@ -27,6 +27,10 @@ function ProductListPage() {
           search: search || undefined,
           min_price: minPrice || undefined,
           max_price: maxPrice || undefined,
+          // Sellers only ever see their own storefront here —
+          // browsing the full marketplace is intentionally not available
+          // on this page for seller accounts.
+          seller: user?.role === "seller" ? user.id : undefined,
         },
       });
 
@@ -40,8 +44,13 @@ function ProductListPage() {
   };
 
   useEffect(() => {
+    // Wait for AuthContext to finish restoring the session first.
+    // Otherwise this fires with user still null and a seller would
+    // briefly see (or fetch) the entire marketplace before their
+    // own-products filter kicks in.
+    if (authLoading) return;
     fetchProducts();
-  }, []);
+  }, [authLoading, user]);
 
   const handleFilterSubmit = (e: SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -88,7 +97,9 @@ function ProductListPage() {
     <div className="min-h-screen bg-slate-100 p-6">
       <div className="max-w-5xl mx-auto">
         <div className="flex justify-between items-center mb-6">
-          <h1 className="text-2xl font-bold">Products</h1>
+          <h1 className="text-2xl font-bold">
+            {user?.role === "seller" ? "My Products" : "Products"}
+          </h1>
 
           <div className="flex items-center gap-4">
             {user?.role === "buyer" && (
@@ -166,7 +177,11 @@ function ProductListPage() {
         {error && <p className="text-red-600">{error}</p>}
 
         {!isLoading && !error && products.length === 0 && (
-          <p className="text-gray-500">No products found</p>
+          <p className="text-gray-500">
+            {user?.role === "seller"
+              ? "You haven't added any products yet."
+              : "No products found"}
+          </p>
         )}
 
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
