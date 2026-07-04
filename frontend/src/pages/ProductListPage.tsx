@@ -27,9 +27,6 @@ function ProductListPage() {
           search: search || undefined,
           min_price: minPrice || undefined,
           max_price: maxPrice || undefined,
-          // Sellers only ever see their own storefront here —
-          // browsing the full marketplace is intentionally not available
-          // on this page for seller accounts.
           seller: user?.role === "seller" ? user.id : undefined,
         },
       });
@@ -44,10 +41,6 @@ function ProductListPage() {
   };
 
   useEffect(() => {
-    // Wait for AuthContext to finish restoring the session first.
-    // Otherwise this fires with user still null and a seller would
-    // briefly see (or fetch) the entire marketplace before their
-    // own-products filter kicks in.
     if (authLoading) return;
     fetchProducts();
   }, [authLoading, user]);
@@ -194,34 +187,39 @@ function ProductListPage() {
                 key={product.id}
                 className="bg-white rounded-lg shadow-sm p-4 flex flex-col"
               >
-                {product.image ? (
-                  <img
-                    src={product.image}
-                    alt={product.product_name}
-                    className="w-full h-40 object-cover rounded mb-3"
-                  />
-                ) : (
-                  <div className="w-full h-40 bg-gray-200 rounded mb-3 flex items-center justify-center text-gray-400">
-                    No image available
-                  </div>
-                )}
+                {/* Action buttons stay outside the Link to avoid nested interactive elements. */}
+                <Link to={`/products/${product.id}`}>
+                  {product.image ? (
+                    <img
+                      src={product.image}
+                      alt={product.product_name}
+                      className="w-full h-40 object-cover rounded mb-3"
+                    />
+                  ) : (
+                    <div className="w-full h-40 bg-gray-200 rounded mb-3 flex items-center justify-center text-gray-400">
+                      No image available
+                    </div>
+                  )}
 
-                <h2 className="font-semibold text-lg">{product.product_name}</h2>
-                <p className="text-sm text-gray-500 mb-2">
-                  By {product.seller_username}
-                </p>
-                <p className="text-blue-600 font-bold text-xl mb-1">
-                  ฿{product.price}
-                </p>
-                <p
-                  className={`text-sm mb-3 ${
-                    product.is_in_stock ? "text-green-600" : "text-red-600"
-                  }`}
-                >
-                  {product.is_in_stock
-                    ? `${product.stock} item(s) in stock`
-                    : "Out of stock"}
-                </p>
+                  <h2 className="font-semibold text-lg hover:underline">
+                    {product.product_name}
+                  </h2>
+                  <p className="text-sm text-gray-500 mb-2">
+                    By {product.seller_username}
+                  </p>
+                  <p className="text-blue-600 font-bold text-xl mb-1">
+                    ฿{product.price}
+                  </p>
+                  <p
+                    className={`text-sm mb-3 ${
+                      product.is_in_stock ? "text-green-600" : "text-red-600"
+                    }`}
+                  >
+                    {product.is_in_stock
+                      ? `${product.stock} item(s) in stock`
+                      : "Out of stock"}
+                  </p>
+                </Link>
 
                 {user?.role === "buyer" && product.is_in_stock && (
                   <button
