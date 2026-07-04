@@ -107,6 +107,9 @@ Covers auth, product CRUD + ownership permissions, cart, checkout, and order his
 
 ## Known Limitations
 
+- Product images are uploaded to the local filesystem. Cloud storage is not configured.
+- The UI is functional but focuses on core marketplace features rather than polished styling.
+
 ## CI
 
 GitHub Actions runs `makemigrations --check` and the test suite on every push/PR.
