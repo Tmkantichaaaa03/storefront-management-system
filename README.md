@@ -107,9 +107,8 @@ Covers auth, product CRUD + ownership permissions, cart, checkout, and order his
 
 ## Known Limitations
 
-- Login doesn't persist after a page refresh yet
-- No route protection on the frontend yet (any page is accessible regardless of role/login)
 - Product edit/delete works on the backend but isn't wired up in the frontend yet
+- No Cart/Checkout UI yet (backend endpoints exist and are tested)
 
 ## CI
 
