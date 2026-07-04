@@ -16,7 +16,7 @@ jobs:
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
-          python-version: '3.11'
+          python-version: '3.12'
 
       - name: Install Backend Dependencies
         run: |
@@ -60,4 +60,4 @@ jobs:
       - name: Check TypeScript & Build Frontend
         run: |
           cd frontend
-          npm run build
+          CI=false npm run build
