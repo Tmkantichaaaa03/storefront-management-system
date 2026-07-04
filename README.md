@@ -108,7 +108,6 @@ Covers auth, product CRUD + ownership permissions, cart, checkout, and order his
 ## Known Limitations
 
 - Product edit/delete works on the backend but isn't wired up in the frontend yet
-- No Cart/Checkout UI yet (backend endpoints exist and are tested)
 
 ## CI
 
