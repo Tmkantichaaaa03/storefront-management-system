@@ -95,26 +95,35 @@ function ProductListPage() {
           </h1>
 
           <div className="flex items-center gap-4">
-            {user?.role === "buyer" && (
-              <>
-                <Link to="/cart" className="text-blue-600 hover:underline">
-                  Cart
+            {!user && (
+                <Link
+                to="/login"
+                className="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700 font-medium transition-colors"
+                >
+                Login
                 </Link>
-                <Link to="/orders" className="text-blue-600 hover:underline">
-                  My Orders
-                </Link>
-              </>
             )}
 
+            {user?.role === "buyer" && (
+                <>
+                <Link to="/cart" className="text-blue-600 hover:underline">
+                    Cart
+                </Link>
+                <Link to="/orders" className="text-blue-600 hover:underline">
+                    My Orders
+                </Link>
+                </>
+            )}
+            
             {user?.role === "seller" && (
-              <Link
+                <Link
                 to="/seller/products/new"
                 className="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700"
-              >
+                >
                 + Add Product
-              </Link>
+                </Link>
             )}
-          </div>
+            </div>
         </div>
 
         {cartMessage && (

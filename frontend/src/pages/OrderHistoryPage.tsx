@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { Link } from "react-router-dom";
 import apiClient from "../api/client";
 import { Order } from "../types";
 
@@ -27,6 +28,11 @@ function OrderHistoryPage() {
   return (
     <div className="min-h-screen bg-slate-100 p-6">
       <div className="max-w-3xl mx-auto">
+        
+        <Link to="/products" className="text-blue-600 hover:underline block mb-4">
+          ← Back to Products
+        </Link>
+
         <h1 className="text-2xl font-bold mb-6">Order History</h1>
 
         {error && <p className="text-red-600">{error}</p>}
