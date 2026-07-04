@@ -25,8 +25,17 @@ function App() {
                 <ProductFormPage />
               </ProtectedRoute>
             }
-            
           />
+
+          <Route
+            path="/seller/products/:id/edit"
+            element={
+              <ProtectedRoute allowedRoles={["seller"]}>
+                <ProductFormPage />
+              </ProtectedRoute>
+            }
+          />
+
           <Route
             path="/cart"
             element={
