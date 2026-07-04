@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import apiClient from "../api/client";
 import { Cart } from "../types";
 
@@ -55,6 +55,11 @@ function CartPage() {
   return (
     <div className="min-h-screen bg-slate-100 p-6">
       <div className="max-w-3xl mx-auto">
+        
+        <Link to="/products" className="text-blue-600 hover:underline block mb-4">
+          ← Back to Products
+        </Link>
+
         <h1 className="text-2xl font-bold mb-6">Your Cart</h1>
 
         {error && (
