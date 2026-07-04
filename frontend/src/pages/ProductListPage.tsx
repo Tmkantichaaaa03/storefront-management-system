@@ -1,4 +1,4 @@
-import { useState, useEffect, SubmitEvent  } from "react";
+import { useState, useEffect, SubmitEvent } from "react";
 import { Link } from "react-router-dom";
 import apiClient from "../api/client";
 import { useAuth } from "../context/AuthContext";
@@ -9,6 +9,8 @@ function ProductListPage() {
   const [products, setProducts] = useState<Product[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState("");
+  const [addingId, setAddingId] = useState<number | null>(null);
+  const [cartMessage, setCartMessage] = useState("");
 
   const [search, setSearch] = useState("");
   const [minPrice, setMinPrice] = useState("");
@@ -45,21 +47,57 @@ function ProductListPage() {
     fetchProducts();
   };
 
+  const handleAddToCart = async (productId: number) => {
+    setCartMessage("");
+    setAddingId(productId);
+    try {
+      await apiClient.post("/orders/cart/items/", {
+        product_id: productId,
+        quantity: 1,
+      });
+      setCartMessage("Added to cart!");
+    } catch (err: any) {
+      const message = err.response?.data?.detail || "Failed to add to cart.";
+      setCartMessage(message);
+    } finally {
+      setAddingId(null);
+    }
+  };
+
   return (
     <div className="min-h-screen bg-slate-100 p-6">
       <div className="max-w-5xl mx-auto">
         <div className="flex justify-between items-center mb-6">
           <h1 className="text-2xl font-bold">Products</h1>
 
-          {user?.role === "seller" && (
-            <Link
-              to="/seller/products/new"
-              className="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700"
-            >
-              + Add Product
-            </Link>
-          )}
+          <div className="flex items-center gap-4">
+            {user?.role === "buyer" && (
+              <>
+                <Link to="/cart" className="text-blue-600 hover:underline">
+                  Cart
+                </Link>
+                <Link to="/orders" className="text-blue-600 hover:underline">
+                  My Orders
+                </Link>
+              </>
+            )}
+
+            {user?.role === "seller" && (
+              <Link
+                to="/seller/products/new"
+                className="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700"
+              >
+                + Add Product
+              </Link>
+            )}
+          </div>
         </div>
+
+        {cartMessage && (
+          <p className="bg-blue-50 text-blue-700 p-3 rounded mb-4">
+            {cartMessage}
+          </p>
+        )}
 
         <form
           onSubmit={handleFilterSubmit}
@@ -137,12 +175,24 @@ function ProductListPage() {
                 ฿{product.price}
               </p>
               <p
-                className={`text-sm ${
+                className={`text-sm mb-3 ${
                   product.is_in_stock ? "text-green-600" : "text-red-600"
                 }`}
               >
-                {product.is_in_stock ? `${product.stock} item(s) in stock` : "Out of stock"}
+                {product.is_in_stock
+                  ? `${product.stock} item(s) in stock`
+                  : "Out of stock"}
               </p>
+
+              {user?.role === "buyer" && product.is_in_stock && (
+                <button
+                  onClick={() => handleAddToCart(product.id)}
+                  disabled={addingId === product.id}
+                  className="mt-auto bg-slate-700 text-white px-4 py-2 rounded hover:bg-slate-800 disabled:opacity-50"
+                >
+                  {addingId === product.id ? "Adding..." : "Add to Cart"}
+                </button>
+              )}
             </div>
           ))}
         </div>

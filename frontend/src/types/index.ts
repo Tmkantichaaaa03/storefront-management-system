@@ -23,3 +23,34 @@ export interface Product {
   created_at: string;
   updated_at: string;
 }
+
+export interface CartItem {
+  id: number;
+  product: number;
+  product_name: string;
+  unit_price: string;
+  quantity: number;
+  subtotal: string;
+}
+
+export interface Cart {
+  id: number;
+  items: CartItem[];
+  total_price: string;
+}
+
+export interface OrderItem {
+  id: number;
+  product: number;
+  product_name: string;
+  quantity: number;
+  price_at_purchase: string;
+}
+
+export interface Order {
+  id: number;
+  status: "pending" | "completed";
+  total_price: string;
+  created_at: string;
+  items: OrderItem[];
+}
