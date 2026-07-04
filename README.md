@@ -107,8 +107,6 @@ Covers auth, product CRUD + ownership permissions, cart, checkout, and order his
 
 ## Known Limitations
 
-- Product edit/delete works on the backend but isn't wired up in the frontend yet
-
 ## CI
 
 GitHub Actions runs `makemigrations --check` and the test suite on every push/PR.
